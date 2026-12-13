@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7263d">
+<meta name="description" content="TNT 50/50 raffle: enter dollars per member, see tickets and the pot, and roll a fair weighted drawing.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fifty Fifty">
+<title>Fifty Fifty at TNT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a little festive
+   IDEA a carnival raffle ticket roll: red stub, perforated edges, numbered tickets
+   PICTURE the ticket stub at top showing pot, winner's half and the roll result
+   COLOUR ground warm white / ticket red #d7263d / ink #1d1a1a / gold #f4b400
+   TYPE Alfa Slab One + Inter
+   LAYOUT phone: ticket, Roll, then roster rows; laptop: ticket left sticky, roster right */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#161213);--ink:light-dark(#1d1a1a,#f6efe8);--mute:light-dark(#6d625c,#b4a79f);--red:#d7263d;--red2:#a5182b;--gold:#f4b400;--card:light-dark(#ffffff,#221c1d);--line:light-dark(#eadfd3,#3a3032)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:400 clamp(30px,6vw,44px)/1.05 'Alfa Slab One',Georgia,serif;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.grid{display:grid;gap:22px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,420px) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
+.ticket{position:relative;background:var(--red);color:#fff;border-radius:14px;padding:22px 22px 18px;overflow:hidden;
+ -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket::before{content:"";position:absolute;inset:8px;border:2px dashed #ffffff66;border-radius:9px;pointer-events:none}
+.tk-top{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px;text-align:center}
+.stats b{display:block;font:400 clamp(26px,7vw,36px)/1.1 'Alfa Slab One',serif;white-space:nowrap}
+.stats span{font-size:13px;opacity:.9}
+.stats .win b{color:var(--gold)}
+.result{background:#00000030;border-radius:10px;min-height:96px;display:grid;place-items:center;text-align:center;padding:12px;margin-top:6px}
+.result .nm{font:400 clamp(26px,7vw,38px)/1.1 'Alfa Slab One',serif}
+.result .meta{font-size:14px;opacity:.95}
+.result.done{background:var(--gold);color:#1d1a1a}
+.roll{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:400 28px/1 'Alfa Slab One',serif;padding:18px;cursor:pointer;min-height:60px}
+.roll:active{transform:translateY(1px)}.roll:disabled{opacity:.4;cursor:not-allowed}
+.row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.btn.warn{color:var(--red)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;font-weight:700}
+.ph small{color:var(--mute);font-weight:400}
+.m{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px 30px;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.m.on{background:light-dark(#fff1e6,#2c2122)}
+.m .n{font-weight:600;overflow-wrap:anywhere}
+.m .odds{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.money{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding-left:8px}
+.money input{width:100%;border:0;background:transparent;color:var(--ink);font:600 17px Inter,sans-serif;padding:9px 6px;outline:none}
+.money:focus-within{border-color:var(--red)}
+.tix{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.tix small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:4px;min-height:36px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 12px;font:600 14px Inter;cursor:pointer}
+.add{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.add input,.prices input{flex:1;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:16px Inter;padding:10px}
+details{margin-top:18px}summary{font-weight:700;cursor:pointer;padding:8px 0}
+.prices{display:grid;gap:8px;max-width:340px}
+.prices label{display:flex;gap:8px;align-items:center}
+.prices input{width:80px;flex:none}
+.hist{list-style:none;padding:0;margin:0}.hist li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hist time{color:var(--mute);font-size:13px;display:block}
+.note{color:var(--mute);font-size:13px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#fffaf3;--ink:#1d1a1a;--mute:#6d625c;--card:#fff;--line:#eadfd3}}
+html{-webkit-text-size-adjust:100%}
+.foot{margin-top:28px;text-align:center;color:var(--mute);font-size:13px}.foot a{color:inherit}
+</style>
+
+</head>
+<body>
+<div class="wrap" style="padding-top:max(20px,env(safe-area-inset-top,0px))">
+ <h1>Fifty Fifty at TNT</h1>
+ <p class="sub">Type what each person paid. Tickets and the pot add up on their own. Hit Roll to draw.</p>
+ <div class="grid">
+  <div class="side">
+   <div class="ticket">
+    <div class="tk-top"><span>ADMIT ONE · 50/50</span><span id="date"></span></div>
+    <div class="stats">
+     <div><b id="pot">$0</b><span>Pot</span></div>
+     <div class="win"><b id="half">$0</b><span>Winner gets</span></div>
+     <div><b id="tcount">0</b><span>Tickets</span></div>
+    </div>
+    <div class="result" id="result"><div><div class="nm" id="rname">Ready to roll</div><div class="meta" id="rmeta">Add dollar amounts to start</div></div></div>
+   </div>
+   <button class="roll" id="roll" disabled>Roll</button>
+   <div class="row2">
+    <button class="btn" id="newround">New round</button>
+    <button class="btn warn" id="undo" hidden>Undo last draw</button>
+   </div>
+   <details id="histbox"><summary>Past winners</summary><ul class="hist" id="hist"></ul></details>
+  </div>
+
+  <div>
+   <div class="panel">
+    <div class="ph"><span>Members</span><small id="entrants">0 in</small></div>
+    <div class="quick" id="quick"></div>
+    <div id="list"></div>
+    <form class="add" id="addf"><input id="newname" placeholder="Add a name (visitor or member)" autocomplete="off"><button class="btn">Add</button></form>
+   </div>
+   <details>
+    <summary>Ticket prices</summary>
+    <div class="prices" id="prices"></div>
+    <p class="note">Any amount works. For odd amounts the app picks the bundles that give the most tickets: $7 is $5 + $1 + $1, so 12 tickets.</p>
+   </details>
+  </div>
+ </div>
+<p class="foot">Built by Davin Emerson · <a href="https://personalsystems.com">Personal Systems</a></p>
+</div>
+
+<script>
+{
+const DEF_PRICES=[[1,1],[5,10],[10,20],[20,50]];
+const DEF_NAMES=["Andrew Rodgers","Carli Whaley","Chris Taylor","Davin Emerson","Greg Morris","Heather Hebert","Jordan Washam","Natalie Walz","Scott Marion","Stephen Lyle","Tyler Mascia","Tyler Newman"];
+const KEY="tnt5050v2";
+let S=load()||{prices:DEF_PRICES,members:DEF_NAMES.map(n=>({n,d:0})),hist:[],last:null};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"$"+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+
+/* most tickets for a whole-dollar amount, using the bundles any number of times */
+function tickets(d){
+  d=Math.floor(d||0);if(d<=0)return 0;
+  const best=new Array(d+1).fill(0);
+  for(let a=1;a<=d;a++)for(const[p,t]of S.prices)if(p>0&&p<=a)best[a]=Math.max(best[a],best[a-p]+t);
+  return best[d];
+}
+function render(){
+  $("date").textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  const pot=S.members.reduce((s,m)=>s+(+m.d||0),0);
+  const tot=S.members.reduce((s,m)=>s+tickets(m.d),0);
+  $("pot").textContent=money(pot);$("half").textContent=money(pot/2);$("tcount").textContent=tot;
+  $("entrants").textContent=S.members.filter(m=>m.d>0).length+" in";
+  $("roll").disabled=tot===0;
+  $("list").innerHTML=S.members.map((m,i)=>{const t=tickets(m.d);const pct=tot?(t/tot*100):0;
+   return `<div class="m${m.d>0?" on":""}"><div class="n">${esc(m.n)}<span class="odds">${t?pct.toFixed(1)+"% chance":"&nbsp;"}</span></div>
+   <label class="money">$<input id="amt${i}" data-i="${i}" inputmode="decimal" value="${m.d||""}" placeholder="0" aria-label="Dollars from ${esc(m.n)}"></label>
+   <div class="tix">${t}<small>ticket${t==1?"":"s"}</small></div>
+   <button class="x" data-del="${i}" aria-label="Remove ${esc(m.n)}">×</button></div>`}).join("");
+  $("quick").innerHTML=S.prices.map(([p,t])=>`<span class="chip" style="cursor:default">$${p} = ${t}</span>`).join("");
+  $("prices").innerHTML=S.prices.map(([p,t],i)=>`<label>$<input id="pp${i}" data-pi="${i}" data-k="0" inputmode="decimal" value="${p}"> gets <input id="pt${i}" data-pi="${i}" data-k="1" inputmode="numeric" value="${t}"> tickets</label>`).join("")+`<button class="btn" id="resetp" type="button">Restore TNT prices</button>`;
+  $("hist").innerHTML=S.hist.length?S.hist.map(h=>`<li><b>${esc(h.n)}</b> won ${money(h.win)} from a ${money(h.pot)} pot (${h.t} of ${h.tot} tickets)<time>${esc(h.when)}</time></li>`).join(""):`<li>No draws yet</li>`;
+  $("undo").hidden=!S.last;
+}
+function lightRow(){/* update numbers without rebuilding inputs, so typing keeps focus */
+  const pot=S.members.reduce((s,m)=>s+(+m.d||0),0),tot=S.members.reduce((s,m)=>s+tickets(m.d),0);
+  $("pot").textContent=money(pot);$("half").textContent=money(pot/2);$("tcount").textContent=tot;
+  $("entrants").textContent=S.members.filter(m=>m.d>0).length+" in";$("roll").disabled=tot===0;
+  document.querySelectorAll(".m").forEach((row,i)=>{const m=S.members[i],t=tickets(m.d);
+    row.classList.toggle("on",m.d>0);row.querySelector(".tix").innerHTML=`${t}<small>ticket${t==1?"":"s"}</small>`;
+    row.querySelector(".odds").innerHTML=t?(t/tot*100).toFixed(1)+"% chance":"&nbsp;";});
+}
+$("list").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;
+  const v=parseFloat(e.target.value.replace(/[^0-9.]/g,""));S.members[i].d=isNaN(v)?0:v;save();lightRow();});
+$("list").addEventListener("click",e=>{const i=e.target.dataset.del;if(i==null)return;S.members.splice(i,1);save();render();});
+$("addf").addEventListener("submit",e=>{e.preventDefault();const n=$("newname").value.trim();if(!n)return;
+  S.members.push({n,d:0});S.members.sort((a,b)=>a.n.localeCompare(b.n));$("newname").value="";save();render();});
+$("prices").addEventListener("change",e=>{const i=e.target.dataset.pi;if(i==null)return;
+  const v=parseFloat(e.target.value)||0;S.prices[i][+e.target.dataset.k]=v;save();render();});
+$("prices").addEventListener("click",e=>{if(e.target.id==="resetp"){S.prices=DEF_PRICES.map(r=>r.slice());save();render();}});
+
+function rand(n){const a=new Uint32Array(1);const lim=Math.floor(2**32/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n;}
+let rolling=false;
+$("roll").addEventListener("click",()=>{
+  if(rolling)return;const pool=S.members.map(m=>({n:m.n,t:tickets(m.d)})).filter(m=>m.t>0);
+  const tot=pool.reduce((s,m)=>s+m.t,0);if(!tot)return;
+  const pick=rand(tot);let acc=0,win;for(const m of pool){acc+=m.t;if(pick<acc){win=m;break;}}
+  const pot=S.members.reduce((s,m)=>s+(+m.d||0),0);
+  rolling=true;$("roll").disabled=true;$("result").classList.remove("done");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let k=0,steps=reduce?0:26;
+  const tick=()=>{if(k<steps){$("rname").textContent=pool[rand(pool.length)].n;$("rmeta").textContent="Rolling…";k++;setTimeout(tick,40+k*k*0.45);return;}
+    $("rname").textContent=win.n+" wins!";$("rmeta").textContent=`Ticket #${pick+1} of ${tot} · takes home ${money(pot/2)}`;
+    $("result").classList.add("done");
+    S.last={members:JSON.parse(JSON.stringify(S.members))};
+    S.hist.unshift({n:win.n,win:pot/2,pot,t:win.t,tot,when:new Date().toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})});
+    save();rolling=false;$("roll").disabled=false;$("undo").hidden=false;$("histbox").open=true;
+    $("hist").innerHTML=S.hist.map(h=>`<li><b>${esc(h.n)}</b> won ${money(h.win)} from a ${money(h.pot)} pot (${h.t} of ${h.tot} tickets)<time>${esc(h.when)}</time></li>`).join("");};
+  tick();
+});
+$("undo").addEventListener("click",()=>{if(!S.last)return;S.hist.shift();S.last=null;
+  $("result").classList.remove("done");$("rname").textContent="Draw undone";$("rmeta").textContent="Roll again when ready";save();render();});
+$("newround").addEventListener("click",function(){
+  if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Tap again to clear amounts";setTimeout(()=>{this.dataset.arm="";this.textContent="New round"},3000);return;}
+  this.dataset.arm="";this.textContent="New round";S.members.forEach(m=>m.d=0);S.last=null;
+  $("result").classList.remove("done");$("rname").textContent="Ready to roll";$("rmeta").textContent="Add dollar amounts to start";save();render();});
+
+render();
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+}
+</script>
+
+</body>
+</html>
